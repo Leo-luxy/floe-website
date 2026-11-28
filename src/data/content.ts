@@ -6,7 +6,7 @@ export const RELEASES_LATEST_URL = 'https://github.com/Leo-luxy/Floe/releases/la
 export const ISSUES_URL = 'https://github.com/Leo-luxy/Floe/issues';
 export const CONTACT_EMAIL = 'luleo856@gmail.com';
 export const FALLBACK_VERSION = 'v2.1.0';
-export const FALLBACK_DATE = '2026-04-01';
+export const FALLBACK_DATE = '2026-11-24';
 
 export const ALL_SCREENSHOTS: ScreenshotItem[] = [
   {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Expand, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import { Expand, Pause, Play } from 'lucide-react';
 import { ALL_SCREENSHOTS, COPY } from '../data/content';
 import type { Language } from '../types';
 
@@ -28,7 +28,6 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
 
   const [useFallbackReel, setUseFallbackReel] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -86,13 +85,6 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
       setIsPlaying(false);
     }
   }, [useFallbackReel]);
-
-  const toggleMute = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setIsMuted(video.muted);
-  }, []);
 
   const seekToRatio = useCallback(
     (rawRatio: number) => {
@@ -329,18 +321,6 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
                 {formatTimecode(currentTime)} /{' '}
                 {effectiveDuration > 0 ? formatTimecode(effectiveDuration) : '--:--'}
               </span>
-
-              {/* Mute Toggle (Real MP4 only) */}
-              {!useFallbackReel && (
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={isMuted ? 'Unmute' : 'Mute'}
-                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-white/15 text-white backdrop-blur-sm transition-colors hover:bg-white/25"
-                >
-                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                </button>
-              )}
 
               {/* Fullscreen Lightbox */}
               <button

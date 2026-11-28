@@ -21,6 +21,7 @@ export const PipelineSection: React.FC<PipelineSectionProps> = ({ lang, onOpenIm
       : currentStep.screenshotIndex;
 
   const activeShot = ALL_SCREENSHOTS[activeScreenshotIndex];
+  const isChartShot = activeShot.id === 'kline';
 
   return (
     <section
@@ -155,13 +156,19 @@ export const PipelineSection: React.FC<PipelineSectionProps> = ({ lang, onOpenIm
             <button
               type="button"
               onClick={() => onOpenImageLightbox(activeScreenshotIndex)}
-              className="group relative flex-1 cursor-zoom-in overflow-hidden rounded-xl border border-slate-200/90 bg-slate-900 text-left dark:border-slate-700/80"
+              className={`group relative flex-1 cursor-zoom-in overflow-hidden rounded-xl border border-slate-200/90 text-left dark:border-slate-700/80 ${
+                isChartShot ? 'bg-white' : 'bg-slate-900'
+              }`}
             >
               <img
                 src={activeShot.src}
                 alt={activeShot.title[lang]}
                 referrerPolicy="no-referrer"
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.012]"
+                className={
+                  isChartShot
+                    ? 'mx-auto h-full max-h-[540px] w-full object-contain p-2 pb-12 transition-transform duration-300 group-hover:scale-[1.012]'
+                    : 'h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.012]'
+                }
               />
               <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-slate-950/80 via-slate-950/35 to-transparent px-4 pt-10 pb-3.5 text-white opacity-95 transition-opacity group-hover:opacity-100">
                 <div className="min-w-0 pr-3">
