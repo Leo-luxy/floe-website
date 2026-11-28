@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Floe — A 股趋势选股与五维 AI 量化桌面工作台</title>
+    <meta
+      name="description"
+      content="开源免费、本地隐私优先的 A 股趋势选股、策略回测与五维两层 AI 量化桌面工作台。Disciplined A-Share Screening & Conflict-Aware AI Workbench."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Floe — A 股趋势选股与五维 AI 量化桌面工作台" />
+    <meta
+      property="og:description"
+      content="全市场 5000+ 日线扫描、五维财务与资金交叉核验、两层 AI 冲突决策、三位小数 FIFO 实盘台账——一切运行在你自己的电脑上。"
+    />
+    <meta property="og:image" content="/media/floe-tour-poster.webp" />
+    <link rel="icon" type="image/png" href="/icons/favicon_bull.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('floe-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F8FB] text-slate-900 dark:bg-[#0B0F17] dark:text-slate-100 antialiased selection:bg-blue-600/20 selection:text-blue-700 dark:selection:bg-blue-400/25 dark:selection:text-blue-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
