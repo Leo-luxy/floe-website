@@ -13,8 +13,8 @@ floe-website/
     ├── icons/                 # Brand penguin icons (bull/bear variants, favicons, macOS menubar icons)
     ├── screenshots/           # 2x Retina WebP UI screenshots (1680×945 @2x) + K-line equity chart
     └── media/
-        ├── floe-product-tour.mp4   # 1080p muted product walkthrough video
-        └── floe-tour-poster.webp   # Video poster thumbnail
+        ├── floe-product-tour.mp4   # 2.5K QHD (2560×1440, 30fps) muted product walkthrough video
+        └── floe-tour-poster.webp   # 2.5K QHD video poster thumbnail
 ```
 
 ## Asset Mapping (for Frontend Build)
@@ -26,7 +26,7 @@ All files under `public/` are served from the site root `/` in Vite / Cloudflare
 | Bullish Icon (Default) | `/icons/floe_icon_bull.png` |
 | Bearish Icon (Easter Egg) | `/icons/floe_icon_bear.png` |
 | Favicon | `/icons/favicon_bull.png` |
-| Product Tour Video (1080p H.264) | `/media/floe-product-tour.mp4` |
+| Product Tour Video (2.5K QHD H.264) | `/media/floe-product-tour.mp4` |
 | Video Poster | `/media/floe-tour-poster.webp` |
 | 01 Market Screener | `/screenshots/01_market_screener.webp` |
 | 02 Watchlist Pool | `/screenshots/02_watchlist_pool.webp` |

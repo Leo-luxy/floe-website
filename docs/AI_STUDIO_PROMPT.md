@@ -16,7 +16,7 @@
      - `/icons/floe_icon_bull.png`
      - `/icons/floe_icon_bear.png`
      - `/icons/favicon_bull.png`
-   - 1080p 产品导览视频与封面图：
+   - 2.5K QHD（2560×1440）产品导览视频与封面图：
      - `/media/floe-product-tour.mp4`
      - `/media/floe-tour-poster.webp`
    - 8 张 2x Retina 实机截图：
