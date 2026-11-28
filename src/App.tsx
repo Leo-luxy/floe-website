@@ -9,7 +9,7 @@ import { LightboxModal } from './components/LightboxModal';
 import { Navbar } from './components/Navbar';
 import { PipelineSection } from './components/PipelineSection';
 import { useGitHubRelease, useVisitorOS } from './hooks/useGitHubRelease';
-import type { Language, LightboxMedia, PenguinMood, Theme } from './types';
+import type { Language, LightboxMedia, PenguinMood, Theme, VideoQuality } from './types';
 
 function readInitialLanguage(): Language {
   try {
@@ -40,6 +40,7 @@ export function App() {
   const [mood, setMood] = useState<PenguinMood>('bull');
   const [moodBubbleVisible, setMoodBubbleVisible] = useState<boolean>(false);
   const [lightboxMedia, setLightboxMedia] = useState<LightboxMedia | null>(null);
+  const [videoQuality, setVideoQuality] = useState<VideoQuality>('sd');
 
   const bubbleTimerRef = useRef<number | null>(null);
   const visitorOS = useVisitorOS();
@@ -142,6 +143,10 @@ export function App() {
     setLightboxMedia({ type: 'image', index: newIndex });
   }, []);
 
+  const handleToggleVideoQuality = useCallback(() => {
+    setVideoQuality((prev) => (prev === 'sd' ? 'hd' : 'sd'));
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#F6F8FB] text-slate-900 transition-colors duration-200 dark:bg-[#0B0F17] dark:text-slate-100">
       <Navbar
@@ -162,6 +167,8 @@ export function App() {
           visitorOS={visitorOS}
           version={release.tagName}
           matchedAsset={release.assets[visitorOS]}
+          videoQuality={videoQuality}
+          onToggleVideoQuality={handleToggleVideoQuality}
           onToggleMood={handleToggleMood}
           onOpenVideoLightbox={handleOpenVideoLightbox}
         />
@@ -182,6 +189,8 @@ export function App() {
       <LightboxModal
         media={lightboxMedia}
         lang={lang}
+        videoQuality={videoQuality}
+        onToggleVideoQuality={handleToggleVideoQuality}
         onClose={handleCloseLightbox}
         onChangeIndex={handleChangeLightboxIndex}
       />

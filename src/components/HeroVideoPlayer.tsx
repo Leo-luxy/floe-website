@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Expand, Pause, Play } from 'lucide-react';
-import { ALL_SCREENSHOTS, COPY } from '../data/content';
-import type { Language } from '../types';
+import { Expand, Loader2, Pause, Play, Sparkles } from 'lucide-react';
+import { ALL_SCREENSHOTS, COPY, VIDEO_SOURCES } from '../data/content';
+import type { Language, VideoQuality } from '../types';
 
 interface HeroVideoPlayerProps {
   lang: Language;
+  videoQuality: VideoQuality;
+  onToggleVideoQuality: () => void;
   onOpenVideoLightbox: () => void;
 }
 
@@ -20,19 +22,26 @@ function formatTimecode(seconds: number): string {
 
 export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
   lang,
+  videoQuality,
+  onToggleVideoQuality,
   onOpenVideoLightbox,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isDraggingRef = useRef(false);
+  const lastTimeRef = useRef(0);
+  const pendingSwitchRef = useRef<{ time: number; shouldPlay: boolean } | null>(null);
 
   const [useFallbackReel, setUseFallbackReel] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [isSwitching, setIsSwitching] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
   const t = COPY[lang].hero;
+  const videoSrc = VIDEO_SOURCES[videoQuality];
+  const isHd = videoQuality === 'hd';
 
   const reelFrames = [
     { id: 'poster', src: '/media/floe-tour-poster.webp', label: t.videoTitle },
@@ -68,7 +77,43 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
     if (Number.isFinite(video.duration) && video.duration > 0) {
       setDuration(video.duration);
     }
+    if (pendingSwitchRef.current) {
+      const target = Math.min(
+        pendingSwitchRef.current.time,
+        Math.max(0, (video.duration || pendingSwitchRef.current.time) - 0.08)
+      );
+      video.currentTime = target;
+      lastTimeRef.current = target;
+      setCurrentTime(target);
+    }
   }, []);
+
+  const handleVideoCanPlay = useCallback(() => {
+    const pending = pendingSwitchRef.current;
+    if (!pending) return;
+    pendingSwitchRef.current = null;
+    setIsSwitching(false);
+    const video = videoRef.current;
+    if (!video) return;
+    if (pending.shouldPlay) {
+      video.play().catch(() => {});
+      setIsPlaying(true);
+    } else {
+      video.pause();
+      setIsPlaying(false);
+    }
+  }, []);
+
+  const handleSwitchQuality = useCallback(() => {
+    if (useFallbackReel) return;
+    const video = videoRef.current;
+    pendingSwitchRef.current = {
+      time: video ? video.currentTime : lastTimeRef.current,
+      shouldPlay: video ? !video.paused : isPlaying,
+    };
+    setIsSwitching(true);
+    onToggleVideoQuality();
+  }, [useFallbackReel, isPlaying, onToggleVideoQuality]);
 
   const togglePlayPause = useCallback(() => {
     if (useFallbackReel) {
@@ -169,6 +214,17 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
             <span className="truncate">
               {useFallbackReel ? currentReelFrame.label : t.videoTitle}
             </span>
+            {!useFallbackReel && (
+              <span
+                className={`hidden shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold sm:inline ${
+                  isHd
+                    ? 'bg-blue-600/12 text-blue-700 dark:bg-blue-500/20 dark:text-blue-300'
+                    : 'bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
+                }`}
+              >
+                {isHd ? t.qualityHdBadge : t.qualitySdBadge}
+              </span>
+            )}
             {useFallbackReel && (
               <span className="hidden shrink-0 text-[11px] text-slate-400 sm:inline dark:text-slate-500">
                 · {lang === 'zh' ? '静态预览轮播（部署含 mp4 后自动播放视频）' : 'Preview reel (plays mp4 once deployed)'}
@@ -176,14 +232,45 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenVideoLightbox}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600"
-          >
-            <Expand className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{t.videoExpand}</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!useFallbackReel && (
+              <button
+                type="button"
+                onClick={handleSwitchQuality}
+                disabled={isSwitching}
+                title={isHd ? t.switchToSd : t.switchToHd}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 disabled:cursor-wait disabled:opacity-75 ${
+                  isHd
+                    ? 'border-blue-600/40 bg-blue-600 text-white hover:bg-blue-700 dark:border-blue-400/40 dark:bg-blue-500 dark:text-slate-950 dark:hover:bg-blue-400'
+                    : 'border-blue-200 bg-blue-50/90 text-blue-700 hover:border-blue-300 hover:bg-blue-100 dark:border-blue-500/35 dark:bg-blue-500/15 dark:text-blue-300 dark:hover:bg-blue-500/25'
+                }`}
+              >
+                {isSwitching ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="h-3.5 w-3.5" />
+                )}
+                <span>
+                  {isSwitching
+                    ? isHd
+                      ? t.switchingToHd
+                      : t.switchingToSd
+                    : isHd
+                      ? t.switchToSd
+                      : t.switchToHd}
+                </span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenVideoLightbox}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 whitespace-nowrap shrink-0 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600"
+            >
+              <Expand className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">{t.videoExpand}</span>
+            </button>
+          </div>
         </div>
 
         {/* 16:9 Stage: Real MP4 Video OR Zero-Flicker Cross-Fading Stacked Reel */}
@@ -191,7 +278,7 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
           {!useFallbackReel ? (
             <video
               ref={videoRef}
-              src="/media/floe-product-tour.mp4"
+              src={videoSrc}
               poster="/media/floe-tour-poster.webp"
               autoPlay
               muted
@@ -203,12 +290,16 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
               onPause={() => setIsPlaying(false)}
               onLoadedMetadata={syncVideoDuration}
               onDurationChange={syncVideoDuration}
+              onCanPlay={handleVideoCanPlay}
               onTimeUpdate={(e) => {
                 if (!isDraggingRef.current) {
+                  lastTimeRef.current = e.currentTarget.currentTime;
                   setCurrentTime(e.currentTarget.currentTime);
                 }
               }}
               onError={() => {
+                pendingSwitchRef.current = null;
+                setIsSwitching(false);
                 setUseFallbackReel(true);
                 setCurrentTime(0);
                 setIsPlaying(true);
@@ -242,6 +333,14 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
                   }`}
                 />
               ))}
+            </div>
+          )}
+
+          {/* Quality Switcher Loading Overlay */}
+          {isSwitching && !useFallbackReel && (
+            <div className="pointer-events-none absolute top-4 right-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/20 bg-slate-950/75 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
+              <span>{isHd ? t.switchingToHd : t.switchingToSd}</span>
             </div>
           )}
 
@@ -321,6 +420,24 @@ export const HeroVideoPlayer: React.FC<HeroVideoPlayerProps> = ({
                 {formatTimecode(currentTime)} /{' '}
                 {effectiveDuration > 0 ? formatTimecode(effectiveDuration) : '--:--'}
               </span>
+
+              {/* Quick Quality Badge (720p / 2.5K) */}
+              {!useFallbackReel && (
+                <button
+                  type="button"
+                  onClick={handleSwitchQuality}
+                  disabled={isSwitching}
+                  title={isHd ? t.switchToSd : t.switchToHd}
+                  className={`inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 font-mono text-[11px] font-semibold backdrop-blur-sm transition-colors ${
+                    isHd
+                      ? 'bg-blue-500 text-slate-950 hover:bg-blue-400'
+                      : 'bg-white/15 text-white hover:bg-white/25'
+                  }`}
+                >
+                  {isSwitching && <Loader2 className="h-3 w-3 animate-spin" />}
+                  <span>{isHd ? '2.5K' : '720p'}</span>
+                </button>
+              )}
 
               {/* Fullscreen Lightbox */}
               <button

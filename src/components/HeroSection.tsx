@@ -2,7 +2,7 @@ import React from 'react';
 import { ArrowDownToLine, Github } from 'lucide-react';
 import { COPY, REPO_URL } from '../data/content';
 import { formatBytesToMB } from '../hooks/useGitHubRelease';
-import type { Language, PenguinMood, ReleaseAssetInfo, VisitorOS } from '../types';
+import type { Language, PenguinMood, ReleaseAssetInfo, VideoQuality, VisitorOS } from '../types';
 import { HeroVideoPlayer } from './HeroVideoPlayer';
 
 interface HeroSectionProps {
@@ -11,6 +11,8 @@ interface HeroSectionProps {
   visitorOS: VisitorOS;
   version: string;
   matchedAsset: ReleaseAssetInfo;
+  videoQuality: VideoQuality;
+  onToggleVideoQuality: () => void;
   onToggleMood: () => void;
   onOpenVideoLightbox: () => void;
 }
@@ -40,6 +42,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   visitorOS,
   version,
   matchedAsset,
+  videoQuality,
+  onToggleVideoQuality,
   onToggleMood,
   onOpenVideoLightbox,
 }) => {
@@ -140,7 +144,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Isolated Auto-Looping Walkthrough Player */}
-        <HeroVideoPlayer lang={lang} onOpenVideoLightbox={onOpenVideoLightbox} />
+        <HeroVideoPlayer
+          lang={lang}
+          videoQuality={videoQuality}
+          onToggleVideoQuality={onToggleVideoQuality}
+          onOpenVideoLightbox={onOpenVideoLightbox}
+        />
 
         {/* 4-Column Quantitative Proof Strip */}
         <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 divide-y divide-slate-200/80 border-y border-slate-200/80 sm:grid-cols-4 sm:divide-x sm:divide-y-0 dark:divide-slate-800/80 dark:border-slate-800/80">

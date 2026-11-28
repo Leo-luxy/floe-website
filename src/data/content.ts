@@ -1,4 +1,9 @@
-import type { ScreenshotItem } from '../types';
+import type { ScreenshotItem, VideoQuality } from '../types';
+
+export const VIDEO_SOURCES: Record<VideoQuality, string> = {
+  sd: '/media/floe-product-tour-sd.mp4',
+  hd: '/media/floe-product-tour.mp4',
+};
 
 export const REPO_URL = 'https://github.com/Leo-luxy/Floe';
 export const RELEASES_URL = 'https://github.com/Leo-luxy/Floe/releases';
@@ -182,9 +187,15 @@ export const COPY = {
         { value: '0.001 元', label: 'FIFO 实盘精度（ETF/可转债）' },
         { value: '343 项', label: '自动化回归测试护航' },
       ],
-      videoTitle: 'Floe 2.5K QHD 实机工作流导览',
+      videoTitle: 'Floe 实机工作流导览',
       videoExpand: '全屏放大观看',
       videoFallbackNote: '点击全屏预览高清界面导览',
+      qualitySdBadge: '720p 流畅',
+      qualityHdBadge: '2.5K 高清',
+      switchToHd: '切换 2.5K 高清',
+      switchToSd: '切回 720p 流畅',
+      switchingToHd: '加载 2.5K 高清中...',
+      switchingToSd: '切换 720p 中...',
     },
     pipeline: {
       kicker: '三步量化闭环',
@@ -395,7 +406,7 @@ export const COPY = {
       close: '关闭预览',
       prev: '上一张',
       next: '下一张',
-      videoCaption: 'Floe 2.5K QHD 产品全流程导览',
+      videoCaption: 'Floe 实机全流程工作台导览',
     },
   },
   en: {
@@ -430,9 +441,15 @@ export const COPY = {
         { value: '0.001', label: 'FIFO Ledger Precision (ETF/CB)' },
         { value: '343', label: 'Automated Regression Tests' },
       ],
-      videoTitle: 'Floe 2.5K QHD Product Walkthrough',
+      videoTitle: 'Floe Live Workflow Walkthrough',
       videoExpand: 'Expand Fullscreen',
       videoFallbackNote: 'Click to inspect high-resolution walkthrough preview',
+      qualitySdBadge: '720p Fast',
+      qualityHdBadge: '2.5K QHD',
+      switchToHd: 'Switch to 2.5K HD',
+      switchToSd: 'Back to 720p Fast',
+      switchingToHd: 'Loading 2.5K HD...',
+      switchingToSd: 'Switching to 720p...',
     },
     pipeline: {
       kicker: 'Three-Step Quant Pipeline',
@@ -659,7 +676,7 @@ export const COPY = {
       close: 'Close Preview',
       prev: 'Previous',
       next: 'Next',
-      videoCaption: 'Floe 2.5K QHD Product Walkthrough',
+      videoCaption: 'Floe Live Workflow Walkthrough',
     },
   },
 } as const;

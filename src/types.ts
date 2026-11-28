@@ -3,6 +3,7 @@ export type Theme = 'light' | 'dark';
 export type PenguinMood = 'bull' | 'bear';
 export type VisitorOS = 'macos-arm64' | 'macos-x64' | 'windows' | 'linux';
 export type InstallTabId = 'installer' | 'homebrew' | 'npm' | 'source';
+export type VideoQuality = 'sd' | 'hd';
 
 export interface ScreenshotItem {
   id: string;
